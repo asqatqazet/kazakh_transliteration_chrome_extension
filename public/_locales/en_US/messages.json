@@ -7,6 +7,10 @@
     "message": "Transliterate Kazakh text between Cyrillic, Perso-Arabic, and Latin (2021) scripts.",
     "description": "Extension description shown in store"
   },
+  "uiLanguage": {
+    "message": "en-US",
+    "description": "BCP 47 language tag for this locale"
+  },
   "contextMenuToArabic": {
     "message": "Convert to Arabic script",
     "description": "Right-click menu item: convert selection to Perso-Arabic Kazakh"
@@ -22,6 +26,10 @@
   "popupTitle": {
     "message": "Kazakh Script Helper",
     "description": "Popup heading"
+  },
+  "popupSubtitle": {
+    "message": "Convert selected text or the whole page",
+    "description": "Popup subtitle"
   },
   "popupConvertSelection": {
     "message": "Convert selection",
@@ -39,6 +47,42 @@
     "message": "Options",
     "description": "Popup link to options page"
   },
+  "popupRestorePage": {
+    "message": "Restore original page",
+    "description": "Popup button that undoes whole-page conversion"
+  },
+  "popupConverting": {
+    "message": "Converting…",
+    "description": "Popup progress message"
+  },
+  "popupNoSelection": {
+    "message": "Select some text on the page first.",
+    "description": "Popup error when no text is selected"
+  },
+  "popupDomainExcluded": {
+    "message": "This domain is excluded in Options.",
+    "description": "Popup message for an excluded domain"
+  },
+  "popupPageAlreadyConverted": {
+    "message": "Restore the original page before converting it again.",
+    "description": "Popup message when a page already has an active conversion"
+  },
+  "popupUnavailable": {
+    "message": "This page can’t be modified.",
+    "description": "Popup error for privileged or unsupported pages"
+  },
+  "popupNoConvertibleText": {
+    "message": "No convertible Kazakh text was found.",
+    "description": "Popup result when whole-page conversion changes nothing"
+  },
+  "popupConverted": {
+    "message": "Converted $1 of $2 text nodes.",
+    "description": "Popup whole-page conversion summary"
+  },
+  "popupPageRestored": {
+    "message": "Original page restored.",
+    "description": "Popup confirmation after undoing whole-page conversion"
+  },
   "scriptCyrillic": {
     "message": "Cyrillic",
     "description": "Script name"
@@ -55,17 +99,33 @@
     "message": "Kazakh Script Helper Options",
     "description": "Options page heading"
   },
+  "optionsIntro": {
+    "message": "Choose how Latin text is produced and where conversion is allowed.",
+    "description": "Options page introduction"
+  },
   "optionsLatinVariant": {
     "message": "Latin variant",
     "description": "Options section label"
+  },
+  "optionsLatinHelp": {
+    "message": "Fine-tune ambiguous and loanword letters.",
+    "description": "Options Latin section help"
   },
   "optionsCollapseIyy": {
     "message": "Collapse И/Й/І to a single Latin letter",
     "description": "Options toggle"
   },
+  "optionsCollapseIyyHelp": {
+    "message": "Matches the official 2021 alphabet.",
+    "description": "Options toggle help"
+  },
   "optionsCollapseHh": {
     "message": "Collapse Х/Һ to H",
     "description": "Options toggle"
+  },
+  "optionsCollapseHhHelp": {
+    "message": "Turn off to distinguish Һ with a dotted H.",
+    "description": "Options toggle help"
   },
   "optionsLoanwordPolicy": {
     "message": "Loanword letter policy (Ё, Ц, Ч, Щ, Ъ, Ь, Э, Ю, Я)",
@@ -83,12 +143,56 @@
     "message": "Excluded domains (one per line)",
     "description": "Options textarea label"
   },
+  "optionsExclusionHelp": {
+    "message": "Add one domain or URL per line. Subdomains are included automatically.",
+    "description": "Options excluded-domain help"
+  },
   "optionsSave": {
-    "message": "Save",
+    "message": "Save changes",
     "description": "Options save button"
   },
+  "optionsSaving": {
+    "message": "Saving…",
+    "description": "Options save progress"
+  },
   "optionsSaved": {
-    "message": "Saved",
+    "message": "Changes saved.",
     "description": "Options save confirmation"
+  },
+  "optionsInvalidDomains": {
+    "message": "Check these entries: $1",
+    "description": "Options invalid-domain error"
+  },
+  "optionsSaveFailed": {
+    "message": "Couldn’t save changes. Please try again.",
+    "description": "Options save failure"
+  },
+  "optionsLoading": {
+    "message": "Loading settings…",
+    "description": "Options load progress"
+  },
+  "optionsLoadFailed": {
+    "message": "Settings couldn’t be loaded; defaults are shown.",
+    "description": "Options load failure"
+  },
+  "resultTitle": {
+    "message": "Converted text",
+    "description": "Result dialog title"
+  },
+  "resultClose": {
+    "message": "Close",
+    "description": "Result dialog close button label"
+  },
+  "resultCopy": {
+    "message": "Copy result",
+    "description": "Result dialog copy button"
+  },
+  "resultCopied": {
+    "message": "Copied",
+    "description": "Result dialog copy confirmation"
+  },
+  "resultCopyFailed": {
+    "message": "Couldn’t copy automatically. Select the text to copy it manually.",
+    "description": "Result dialog copy failure"
   }
 }

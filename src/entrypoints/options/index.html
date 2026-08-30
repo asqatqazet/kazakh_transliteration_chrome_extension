@@ -1,51 +1,75 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="manifest.open_in_tab" content="true" />
     <title>__MSG_optionsTitle__</title>
     <link rel="stylesheet" href="./options.css" />
   </head>
   <body>
-    <h1 id="title">Kazakh Script Helper Options</h1>
+    <main class="page">
+      <header class="page-header">
+        <div class="mark" aria-hidden="true">Ә</div>
+        <div>
+          <h1 id="title">Kazakh Script Helper Options</h1>
+          <p id="intro">Choose how Latin text is produced and where conversion is allowed.</p>
+        </div>
+      </header>
 
-    <fieldset>
-      <legend id="latinLegend">Latin variant</legend>
+      <form id="settingsForm">
+        <fieldset>
+          <legend id="latinLegend">Latin variant</legend>
+          <p class="section-help" id="latinHelp">Fine-tune ambiguous and loanword letters.</p>
 
-      <label class="checkbox">
-        <input type="checkbox" id="collapseIyy" />
-        <span id="collapseIyyLabel"></span>
-      </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="collapseIyy" />
+            <span>
+              <strong id="collapseIyyLabel">Collapse И/Й/І to a single Latin letter</strong>
+              <small id="collapseIyyHelp">Matches the official 2021 alphabet.</small>
+            </span>
+          </label>
 
-      <label class="checkbox">
-        <input type="checkbox" id="collapseHh" />
-        <span id="collapseHhLabel"></span>
-      </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="collapseHh" />
+            <span>
+              <strong id="collapseHhLabel">Collapse Х/Һ to H</strong>
+              <small id="collapseHhHelp">Turn off to distinguish Һ with a dotted H.</small>
+            </span>
+          </label>
 
-      <label>
-        <span id="loanwordLabel"></span>
-        <select id="loanwordPolicy">
-          <option value="transliterate" id="loanTranslitOpt"></option>
-          <option value="drop" id="loanDropOpt"></option>
-        </select>
-      </label>
-    </fieldset>
+          <label class="field-label" for="loanwordPolicy" id="loanwordLabel">
+            Loanword letter policy (Ё, Ц, Ч, Щ, Ъ, Ь, Э, Ю, Я)
+          </label>
+          <select id="loanwordPolicy">
+            <option value="transliterate" id="loanTranslitOpt">Transliterate</option>
+            <option value="drop" id="loanDropOpt">Drop</option>
+          </select>
+        </fieldset>
 
-    <fieldset>
-      <legend id="exclusionLegend">Excluded domains</legend>
-      <label>
-        <span id="exclusionLabel"></span>
-        <textarea
-          id="excludedDomains"
-          placeholder="example.com&#10;wikipedia.org"
-          spellcheck="false"
-        ></textarea>
-      </label>
-    </fieldset>
+        <fieldset>
+          <legend id="exclusionLegend">Excluded domains</legend>
+          <p class="section-help" id="exclusionHelp">
+            Add one domain or URL per line. Subdomains are included automatically.
+          </p>
+          <label class="visually-hidden" for="excludedDomains" id="exclusionLabel">
+            Excluded domains
+          </label>
+          <textarea
+            id="excludedDomains"
+            placeholder="example.com&#10;https://wikipedia.org/wiki/Kazakh"
+            spellcheck="false"
+            aria-describedby="exclusionHelp domainError"
+          ></textarea>
+          <span id="domainError" class="field-error" aria-live="polite"></span>
+        </fieldset>
 
-    <div class="actions">
-      <button id="save">Save</button>
-      <span id="status"></span>
-    </div>
+        <div class="actions">
+          <button id="save" type="submit">Save changes</button>
+          <span id="status" role="status" aria-live="polite" aria-atomic="true"></span>
+        </div>
+      </form>
+    </main>
 
     <script type="module" src="./main.ts"></script>
   </body>

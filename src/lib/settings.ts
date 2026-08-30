@@ -1,4 +1,5 @@
 import type { ConvertOptions } from './converter';
+import { browser } from 'wxt/browser';
 
 export interface Settings extends Required<ConvertOptions> {
   excludedDomains: string[];
@@ -12,29 +13,79 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 const STORAGE_KEY = 'settings';
+const LOCAL_FALLBACK_KEY = 'settingsUseLocalFallback';
 
-function getArea(): chrome.storage.StorageArea {
-  // Prefer sync (cross-device) but fall back to local on quota errors.
-  return chrome.storage.sync ?? chrome.storage.local;
+type StoredSettings = Partial<Settings> | undefined;
+
+function withDefaults(stored: StoredSettings): Settings {
+  return { ...DEFAULT_SETTINGS, ...stored };
 }
 
 export async function loadSettings(): Promise<Settings> {
+  let localSettings: StoredSettings;
   try {
-    const raw = await getArea().get(STORAGE_KEY);
-    const stored = raw[STORAGE_KEY] as Partial<Settings> | undefined;
-    return { ...DEFAULT_SETTINGS, ...stored };
+    const local = await browser.storage.local.get([STORAGE_KEY, LOCAL_FALLBACK_KEY]);
+    localSettings = local[STORAGE_KEY] as StoredSettings;
+    // Before v2.0.1, fallback writes had no marker. Any local settings record is
+    // therefore authoritative until a successful sync write removes it.
+    if (localSettings) return withDefaults(localSettings);
   } catch {
-    return DEFAULT_SETTINGS;
+    // Keep trying sync storage below.
   }
+
+  try {
+    const synced = await browser.storage.sync.get(STORAGE_KEY);
+    const syncSettings = synced[STORAGE_KEY] as StoredSettings;
+    if (syncSettings) return withDefaults(syncSettings);
+  } catch {
+    // Fall through to a locally persisted copy.
+  }
+
+  return withDefaults(localSettings);
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {
   try {
-    await getArea().set({ [STORAGE_KEY]: settings });
+    await browser.storage.sync.set({ [STORAGE_KEY]: settings });
+    await browser.storage.local.remove([STORAGE_KEY, LOCAL_FALLBACK_KEY]);
   } catch {
-    // Sync quota exceeded — fall back to local.
-    await chrome.storage.local.set({ [STORAGE_KEY]: settings });
+    // Remember the fallback so a stale sync value cannot mask the local write.
+    await browser.storage.local.set({
+      [STORAGE_KEY]: settings,
+      [LOCAL_FALLBACK_KEY]: true,
+    });
   }
+}
+
+export interface ParsedDomains {
+  domains: string[];
+  invalid: string[];
+}
+
+export function parseExcludedDomains(value: string): ParsedDomains {
+  const domains = new Set<string>();
+  const invalid: string[] = [];
+
+  for (const rawLine of value.split(/\r?\n/)) {
+    const raw = rawLine.trim();
+    if (!raw) continue;
+
+    const withoutWildcard = raw.replace(/^\*\./, '').replace(/^\./, '').replace('://*.', '://');
+    try {
+      const url = new URL(
+        /^[a-z][a-z\d+.-]*:\/\//i.test(withoutWildcard)
+          ? withoutWildcard
+          : `https://${withoutWildcard}`
+      );
+      const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
+      if (!hostname || url.username || url.password) throw new Error('Invalid hostname');
+      domains.add(hostname);
+    } catch {
+      invalid.push(raw);
+    }
+  }
+
+  return { domains: [...domains], invalid };
 }
 
 export function isDomainExcluded(hostname: string, excluded: string[]): boolean {

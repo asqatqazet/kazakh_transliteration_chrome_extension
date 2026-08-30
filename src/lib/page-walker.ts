@@ -21,7 +21,8 @@ function isSkipped(node: Node): boolean {
     if (el instanceof Element) {
       if (SKIP_TAGS.has(el.tagName)) return true;
       if (el.hasAttribute(SKIP_ATTR)) return true;
-      if (el.getAttribute('contenteditable') === 'true') return true;
+      const editable = el.getAttribute('contenteditable');
+      if (editable !== null && editable.toLowerCase() !== 'false') return true;
     }
     el = el.parentNode;
   }
@@ -33,12 +34,19 @@ export interface PageWalkerStats {
   changed: number;
 }
 
-export function convertPage(
-  to: Script,
-  from: Script | null,
-  opts: ConvertOptions
-): PageWalkerStats {
+export interface PageConversion {
+  stats: PageWalkerStats;
+  restore: () => void;
+}
+
+export function convertPage(to: Script, from: Script | null, opts: ConvertOptions): PageConversion {
   const stats: PageWalkerStats = { visited: 0, changed: 0 };
+  const textChanges: Array<{ node: Text; original: string; converted: string }> = [];
+  const appliedDirection = to === 'Arabic' ? 'rtl' : 'ltr';
+  const directionChanges = new Map<
+    HTMLElement,
+    { original: string; applied: string; nodes: Set<Text> }
+  >();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const text = node.nodeValue;
@@ -62,12 +70,42 @@ export function convertPage(
     if (converted !== original) {
       node.nodeValue = converted;
       stats.changed += 1;
+      textChanges.push({ node, original, converted });
       const parent = node.parentElement;
-      if (parent && to === 'Arabic') {
-        parent.style.direction = 'rtl';
+      if (parent) {
+        if (!directionChanges.has(parent)) {
+          directionChanges.set(parent, {
+            original: parent.style.direction,
+            applied: appliedDirection,
+            nodes: new Set(),
+          });
+        }
+        directionChanges.get(parent)?.nodes.add(node);
+        parent.style.direction = appliedDirection;
       }
     }
   }
 
-  return stats;
+  return {
+    stats,
+    restore() {
+      const extensionOwnedNodes = new Set<Text>();
+      for (const { node, original, converted } of textChanges) {
+        // Avoid overwriting content that the page changed after conversion.
+        if (node.isConnected && node.nodeValue === converted) {
+          extensionOwnedNodes.add(node);
+          node.nodeValue = original;
+        }
+      }
+      for (const [element, change] of directionChanges) {
+        const connectedNodes = [...change.nodes].filter((node) => node.isConnected);
+        const stillOwned =
+          connectedNodes.length > 0 &&
+          connectedNodes.every((node) => extensionOwnedNodes.has(node));
+        if (element.isConnected && stillOwned && element.style.direction === change.applied) {
+          element.style.direction = change.original;
+        }
+      }
+    },
+  };
 }

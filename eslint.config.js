@@ -21,7 +21,6 @@ export default tseslint.config(
   {
     languageOptions: {
       globals: {
-        chrome: 'readonly',
         document: 'readonly',
         window: 'readonly',
         console: 'readonly',

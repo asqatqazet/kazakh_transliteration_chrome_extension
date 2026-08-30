@@ -13,8 +13,6 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
@@ -31,6 +29,10 @@ jobs:
 
       - run: pnpm build
 
+      - run: pnpm build:firefox
+
+      - run: pnpm lint:firefox
+
       - name: Upload built extension as workflow artifact
         uses: actions/upload-artifact@v4
         with:
@@ -38,7 +40,11 @@ jobs:
           path: .output/chrome-mv3/
           retention-days: 14
           if-no-files-found: error
-      # web-ext lint deferred — its checks target Firefox compatibility
-      # (browser_specific_settings.gecko.id, scripts fallback for the
-      # service worker), which v2.0 doesn't ship. Re-enable when the
-      # Firefox build lands.
+
+      - name: Upload built Firefox extension as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kazakh-script-helper-firefox-mv3
+          path: .output/firefox-mv3/
+          retention-days: 14
+          if-no-files-found: error

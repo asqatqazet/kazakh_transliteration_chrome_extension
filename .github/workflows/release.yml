@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag name to release (e.g. v2.0.0). Required for manual runs.'
+        description: 'Existing tag to release (e.g. v2.0.1). Required for manual runs.'
         required: true
 
 permissions:
@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref }}
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
@@ -29,9 +29,17 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: pnpm lint
+
+      - run: pnpm compile
+
       - run: pnpm test
 
       - run: pnpm zip
+
+      - run: pnpm zip:firefox
+
+      - run: pnpm lint:firefox
 
       - name: Resolve tag
         id: tag
@@ -40,6 +48,14 @@ jobs:
             echo "name=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
           else
             echo "name=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify tag matches package version
+        run: |
+          PACKAGE_VERSION="$(node -p "require('./package.json').version")"
+          if [ "${{ steps.tag.outputs.name }}" != "v${PACKAGE_VERSION}" ]; then
+            echo "Release tag must be v${PACKAGE_VERSION}." >&2
+            exit 1
           fi
 
       - uses: softprops/action-gh-release@v2

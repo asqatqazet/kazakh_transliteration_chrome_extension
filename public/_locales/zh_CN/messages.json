@@ -7,6 +7,10 @@
     "message": "在哈萨克语的西里尔字母、阿拉伯字母和拉丁字母（2021）三种书写方式间互相转换。",
     "description": "扩展描述"
   },
+  "uiLanguage": {
+    "message": "zh-CN",
+    "description": "此语言环境的 BCP 47 语言标签"
+  },
   "contextMenuToArabic": {
     "message": "转换到阿拉伯文字母",
     "description": "右键菜单项"
@@ -22,6 +26,10 @@
   "popupTitle": {
     "message": "哈萨克文转化器",
     "description": "弹窗标题"
+  },
+  "popupSubtitle": {
+    "message": "转换所选文本或整个页面",
+    "description": "弹窗副标题"
   },
   "popupConvertSelection": {
     "message": "转换所选文本",
@@ -39,6 +47,42 @@
     "message": "选项",
     "description": "弹窗链接"
   },
+  "popupRestorePage": {
+    "message": "恢复原页面",
+    "description": "撤销整页转换按钮"
+  },
+  "popupConverting": {
+    "message": "正在转换…",
+    "description": "弹窗进度提示"
+  },
+  "popupNoSelection": {
+    "message": "请先在页面中选择文本。",
+    "description": "未选择文本时的提示"
+  },
+  "popupDomainExcluded": {
+    "message": "此域名已在选项中排除。",
+    "description": "域名排除提示"
+  },
+  "popupPageAlreadyConverted": {
+    "message": "请先恢复原页面，然后再转换。",
+    "description": "页面已转换时的提示"
+  },
+  "popupUnavailable": {
+    "message": "无法修改此页面。",
+    "description": "不支持页面的提示"
+  },
+  "popupNoConvertibleText": {
+    "message": "未找到可转换的哈萨克文文本。",
+    "description": "没有可转换文本时的提示"
+  },
+  "popupConverted": {
+    "message": "已转换 $1/$2 个文本节点。",
+    "description": "整页转换结果"
+  },
+  "popupPageRestored": {
+    "message": "已恢复原页面。",
+    "description": "恢复页面后的提示"
+  },
   "scriptCyrillic": {
     "message": "西里尔",
     "description": "字母名称"
@@ -55,17 +99,33 @@
     "message": "哈萨克文转化器选项",
     "description": "选项页标题"
   },
+  "optionsIntro": {
+    "message": "选择拉丁字母的转换方式以及允许转换的网站。",
+    "description": "选项页简介"
+  },
   "optionsLatinVariant": {
     "message": "拉丁变体",
     "description": "选项标签"
+  },
+  "optionsLatinHelp": {
+    "message": "调整有歧义的字母和外来字母。",
+    "description": "拉丁选项说明"
   },
   "optionsCollapseIyy": {
     "message": "将 И/Й/І 合并为同一拉丁字母",
     "description": "选项开关"
   },
+  "optionsCollapseIyyHelp": {
+    "message": "符合官方 2021 年字母表。",
+    "description": "选项开关说明"
+  },
   "optionsCollapseHh": {
     "message": "将 Х/Һ 合并为 H",
     "description": "选项开关"
+  },
+  "optionsCollapseHhHelp": {
+    "message": "关闭后用带点的 H 区分 Һ。",
+    "description": "选项开关说明"
   },
   "optionsLoanwordPolicy": {
     "message": "外来字母处理（Ё、Ц、Ч、Щ、Ъ、Ь、Э、Ю、Я）",
@@ -83,12 +143,56 @@
     "message": "排除的域名（每行一个）",
     "description": "选项文本框标签"
   },
+  "optionsExclusionHelp": {
+    "message": "每行添加一个域名或网址，子域名会自动包含。",
+    "description": "排除域名说明"
+  },
   "optionsSave": {
-    "message": "保存",
+    "message": "保存更改",
     "description": "保存按钮"
   },
+  "optionsSaving": {
+    "message": "正在保存…",
+    "description": "保存进度"
+  },
   "optionsSaved": {
-    "message": "已保存",
+    "message": "更改已保存。",
     "description": "保存提示"
+  },
+  "optionsInvalidDomains": {
+    "message": "请检查以下内容：$1",
+    "description": "无效域名提示"
+  },
+  "optionsSaveFailed": {
+    "message": "无法保存更改，请重试。",
+    "description": "保存失败提示"
+  },
+  "optionsLoading": {
+    "message": "正在加载设置…",
+    "description": "加载进度"
+  },
+  "optionsLoadFailed": {
+    "message": "无法加载设置，当前显示默认值。",
+    "description": "加载失败提示"
+  },
+  "resultTitle": {
+    "message": "转换结果",
+    "description": "结果对话框标题"
+  },
+  "resultClose": {
+    "message": "关闭",
+    "description": "关闭按钮标签"
+  },
+  "resultCopy": {
+    "message": "复制结果",
+    "description": "复制按钮"
+  },
+  "resultCopied": {
+    "message": "已复制",
+    "description": "复制成功提示"
+  },
+  "resultCopyFailed": {
+    "message": "无法自动复制，请手动选择文本。",
+    "description": "复制失败提示"
   }
 }

@@ -1,26 +1,41 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>__MSG_popupTitle__</title>
     <link rel="stylesheet" href="./popup.css" />
   </head>
   <body>
-    <h1 id="title">Kazakh Script Helper</h1>
+    <main class="app">
+      <header class="header">
+        <div class="mark" aria-hidden="true">Ә</div>
+        <div>
+          <h1 id="title">Kazakh Script Helper</h1>
+          <p id="subtitle">Convert selected text or the whole page</p>
+        </div>
+      </header>
 
-    <label for="target" id="targetLabel">Target script</label>
-    <select id="target">
-      <option value="Cyrillic">Cyrillic</option>
-      <option value="Arabic">Arabic</option>
-      <option value="Latin">Latin (2021)</option>
-    </select>
+      <section class="panel" aria-labelledby="targetLabel">
+        <label for="target" id="targetLabel">Target script</label>
+        <select id="target" aria-describedby="status">
+          <option value="Cyrillic">Cyrillic</option>
+          <option value="Arabic">Arabic</option>
+          <option value="Latin">Latin (2021)</option>
+        </select>
 
-    <button id="convertSelection" class="primary">Convert selection</button>
-    <button id="convertPage">Convert whole page</button>
+        <div class="actions">
+          <button id="convertSelection" class="primary" type="button">Convert selection</button>
+          <button id="convertPage" class="secondary" type="button">Convert whole page</button>
+        </div>
+      </section>
 
-    <div id="status" class="status"></div>
+      <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
 
-    <button id="openOptions" class="options-link">Options</button>
+      <footer>
+        <button id="openOptions" class="options-link" type="button">Options</button>
+      </footer>
+    </main>
 
     <script type="module" src="./main.ts"></script>
   </body>

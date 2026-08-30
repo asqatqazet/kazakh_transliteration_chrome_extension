@@ -1,20 +1,23 @@
 {
   "name": "kazakh-script-helper",
-  "version": "2.0.0",
-  "description": "Chrome extension that transliterates Kazakh text between Cyrillic, Perso-Arabic, and Latin (2021 umlaut) scripts.",
+  "version": "2.0.1",
+  "description": "Chrome and Firefox extension that transliterates Kazakh text between Cyrillic, Perso-Arabic, and Latin (2021 umlaut) scripts.",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.34.5",
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint .",
+    "lint:firefox": "web-ext lint --source-dir .output/firefox-mv3 --warnings-as-errors",
     "format": "prettier --write .",
     "postinstall": "wxt prepare"
   },
@@ -24,10 +27,12 @@
     "@types/node": "^22.10.0",
     "@vitest/coverage-v8": "^2.1.0",
     "eslint": "^9.15.0",
+    "happy-dom": "20.12.0",
     "prettier": "^3.4.0",
     "typescript": "^5.7.0",
     "typescript-eslint": "^8.16.0",
     "vitest": "^2.1.0",
+    "web-ext": "10.6.0",
     "wxt": "^0.20.0"
   }
 }

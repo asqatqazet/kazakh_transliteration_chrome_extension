@@ -17,10 +17,13 @@ export type RuntimeMessage =
       type: 'popup-convert-selection';
       to: Script;
       from: Script | null;
-    };
+    }
+  | { type: 'get-page-state' }
+  | { type: 'restore-page' };
 
 export interface RuntimeResponse {
   ok: boolean;
   error?: string;
   stats?: { visited: number; changed: number };
+  pageConverted?: boolean;
 }
