@@ -1,3 +1,5 @@
+import { loadArabicFont, normalizeArabicFont, type BundledArabicFont } from '@/lib/arabic-fonts';
+import { cyrillicToArabic } from '@/lib/converter/cyrillic-arabic';
 import {
   DEFAULT_SETTINGS,
   loadSettings,
@@ -24,6 +26,13 @@ function localize(): void {
   document.documentElement.lang = i18n('uiLanguage');
   $('title').textContent = i18n('optionsTitle');
   $('intro').textContent = i18n('optionsIntro');
+  $('arabicLegend').textContent = i18n('scriptArabic');
+  $('arabicFontLabel').textContent = i18n('optionsArabicFont');
+  $('fontSans').textContent = i18n('optionFontSans');
+  $('fontNaskh').textContent = i18n('optionFontNaskh');
+  $('fontKufi').textContent = i18n('optionFontKufi');
+  $('fontSystem').textContent = i18n('optionFontSystem');
+  $('arabicPreviewLabel').textContent = i18n('optionsArabicPreview');
   $('latinLegend').textContent = i18n('optionsLatinVariant');
   $('latinHelp').textContent = i18n('optionsLatinHelp');
   $('collapseIyyLabel').textContent = i18n('optionsCollapseIyy');
@@ -40,6 +49,7 @@ function localize(): void {
 }
 
 function applyToForm(settings: Settings): void {
+  $<HTMLSelectElement>('arabicFont').value = settings.arabicFont;
   $<HTMLInputElement>('collapseIyy').checked = settings.collapseIyy;
   $<HTMLInputElement>('collapseHh').checked = settings.collapseHh;
   $<HTMLSelectElement>('loanwordPolicy').value = settings.loanwordPolicy;
@@ -48,6 +58,7 @@ function applyToForm(settings: Settings): void {
 
 function formFingerprint(): string {
   return JSON.stringify({
+    arabicFont: $<HTMLSelectElement>('arabicFont').value,
     collapseIyy: $<HTMLInputElement>('collapseIyy').checked,
     collapseHh: $<HTMLInputElement>('collapseHh').checked,
     loanwordPolicy: $<HTMLSelectElement>('loanwordPolicy').value,
@@ -58,6 +69,12 @@ function formFingerprint(): string {
   });
 }
 
+async function readBundledFont(font: BundledArabicFont): Promise<ArrayBuffer> {
+  const response = await fetch(browser.runtime.getURL(`/fonts/${font}.woff2`));
+  if (!response.ok) throw new Error('Bundled Arabic font unavailable');
+  return response.arrayBuffer();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   localize();
 
@@ -66,9 +83,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const status = $('status');
   const domainsInput = $<HTMLTextAreaElement>('excludedDomains');
   const domainError = $('domainError');
+  const arabicFontSelect = $<HTMLSelectElement>('arabicFont');
+  const arabicPreview = $('arabicPreview');
   let busy = true;
   let savedFingerprint = '';
   let statusTimer: number | undefined;
+
+  arabicPreview.textContent = cyrillicToArabic('Өз тіліңді құрметте. Қазақша жазып көр!');
+
+  const updateFontPreview = async () => {
+    const font = normalizeArabicFont(arabicFontSelect.value);
+    const family = await loadArabicFont(font, readBundledFont);
+    if (arabicFontSelect.value === font) {
+      arabicPreview.style.fontFamily = family ? `"${family}", serif` : '';
+    }
+  };
+  arabicFontSelect.addEventListener('change', () => void updateFontPreview());
 
   const setStatus = (
     text: string,
@@ -131,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const settings: Settings = {
+      arabicFont: normalizeArabicFont(arabicFontSelect.value),
       collapseIyy: $<HTMLInputElement>('collapseIyy').checked,
       collapseHh: $<HTMLInputElement>('collapseHh').checked,
       loanwordPolicy: $<HTMLSelectElement>('loanwordPolicy').value as Settings['loanwordPolicy'],
@@ -175,5 +206,8 @@ document.addEventListener('DOMContentLoaded', () => {
       savedFingerprint = formFingerprint();
       setStatus(i18n('optionsLoadFailed'), 'error');
     })
-    .finally(() => setBusy(false));
+    .finally(() => {
+      setBusy(false);
+      void updateFontPreview();
+    });
 });

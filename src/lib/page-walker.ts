@@ -39,14 +39,30 @@ export interface PageConversion {
   restore: () => void;
 }
 
-export function convertPage(to: Script, from: Script | null, opts: ConvertOptions): PageConversion {
+interface FontChange {
+  original: string;
+  originalPriority: string;
+  applied: string;
+}
+
+interface ElementChange {
+  originalDirection: string;
+  nodes: Set<Text>;
+  font?: FontChange;
+}
+
+const FONT_PROPERTY = 'font-family';
+
+export function convertPage(
+  to: Script,
+  from: Script | null,
+  opts: ConvertOptions,
+  arabicFontFamily?: string
+): PageConversion {
   const stats: PageWalkerStats = { visited: 0, changed: 0 };
   const textChanges: Array<{ node: Text; original: string; converted: string }> = [];
   const appliedDirection = to === 'Arabic' ? 'rtl' : 'ltr';
-  const directionChanges = new Map<
-    HTMLElement,
-    { original: string; applied: string; nodes: Set<Text> }
-  >();
+  const elementChanges = new Map<HTMLElement, ElementChange>();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const text = node.nodeValue;
@@ -56,34 +72,40 @@ export function convertPage(to: Script, from: Script | null, opts: ConvertOption
     },
   });
 
-  const nodes: Text[] = [];
-  let current = walker.nextNode();
-  while (current) {
-    nodes.push(current as Text);
-    current = walker.nextNode();
-  }
-
-  for (const node of nodes) {
+  // Read the original families before changing any ancestor styles.
+  for (let current = walker.nextNode(); current; current = walker.nextNode()) {
+    const node = current as Text;
     stats.visited += 1;
     const original = node.nodeValue ?? '';
     const converted = convert(original, to, from, opts);
-    if (converted !== original) {
-      node.nodeValue = converted;
-      stats.changed += 1;
-      textChanges.push({ node, original, converted });
-      const parent = node.parentElement;
-      if (parent) {
-        if (!directionChanges.has(parent)) {
-          directionChanges.set(parent, {
-            original: parent.style.direction,
-            applied: appliedDirection,
-            nodes: new Set(),
-          });
-        }
-        directionChanges.get(parent)?.nodes.add(node);
-        parent.style.direction = appliedDirection;
+    if (converted === original) continue;
+    textChanges.push({ node, original, converted });
+    const parent = node.parentElement;
+    if (!parent) continue;
+
+    let change = elementChanges.get(parent);
+    if (!change) {
+      change = { originalDirection: parent.style.direction, nodes: new Set() };
+      if (to === 'Arabic' && arabicFontFamily) {
+        const fallback = getComputedStyle(parent).fontFamily || 'sans-serif';
+        change.font = {
+          original: parent.style.getPropertyValue(FONT_PROPERTY),
+          originalPriority: parent.style.getPropertyPriority(FONT_PROPERTY),
+          applied: `"${arabicFontFamily}", ${fallback}`,
+        };
       }
+      elementChanges.set(parent, change);
     }
+    change.nodes.add(node);
+  }
+
+  for (const { node, converted } of textChanges) node.nodeValue = converted;
+  stats.changed = textChanges.length;
+  for (const [element, { font }] of elementChanges) {
+    element.style.direction = appliedDirection;
+    if (!font) continue;
+    element.style.setProperty(FONT_PROPERTY, font.applied, 'important');
+    font.applied = element.style.getPropertyValue(FONT_PROPERTY);
   }
 
   return {
@@ -97,13 +119,22 @@ export function convertPage(to: Script, from: Script | null, opts: ConvertOption
           node.nodeValue = original;
         }
       }
-      for (const [element, change] of directionChanges) {
+      for (const [element, change] of elementChanges) {
+        if (!element.isConnected) continue;
         const connectedNodes = [...change.nodes].filter((node) => node.isConnected);
         const stillOwned =
           connectedNodes.length > 0 &&
           connectedNodes.every((node) => extensionOwnedNodes.has(node));
-        if (element.isConnected && stillOwned && element.style.direction === change.applied) {
-          element.style.direction = change.original;
+        if (stillOwned && element.style.direction === appliedDirection) {
+          element.style.direction = change.originalDirection;
+        }
+        const { font } = change;
+        if (
+          font &&
+          element.style.getPropertyValue(FONT_PROPERTY) === font.applied &&
+          element.style.getPropertyPriority(FONT_PROPERTY) === 'important'
+        ) {
+          element.style.setProperty(FONT_PROPERTY, font.original, font.originalPriority);
         }
       }
     },

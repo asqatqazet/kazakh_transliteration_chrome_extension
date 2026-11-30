@@ -17,6 +17,7 @@ vi.mock('wxt/browser', () => ({ browser: { storage } }));
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '@/lib/settings';
 
 const custom: Settings = {
+  arabicFont: 'scheherazade-new',
   collapseIyy: false,
   collapseHh: false,
   loanwordPolicy: 'drop',
@@ -36,7 +37,22 @@ describe('settings persistence', () => {
   it('loads synced settings and merges missing defaults', async () => {
     storage.sync.get.mockResolvedValue({ settings: { collapseIyy: false } });
 
-    await expect(loadSettings()).resolves.toEqual({ ...DEFAULT_SETTINGS, collapseIyy: false });
+    await expect(loadSettings()).resolves.toEqual({
+      ...DEFAULT_SETTINGS,
+      arabicFont: 'noto-sans-arabic',
+      collapseIyy: false,
+    });
+  });
+
+  it('uses the default font for an unsupported saved choice', async () => {
+    storage.sync.get.mockResolvedValue({
+      settings: { ...custom, arabicFont: 'unsupported-font' },
+    });
+
+    await expect(loadSettings()).resolves.toEqual({
+      ...custom,
+      arabicFont: DEFAULT_SETTINGS.arabicFont,
+    });
   });
 
   it('prefers a marked local fallback over stale sync settings', async () => {

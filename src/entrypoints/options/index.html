@@ -13,11 +13,29 @@
         <div class="mark" aria-hidden="true">Ә</div>
         <div>
           <h1 id="title">Kazakh Script Helper Options</h1>
-          <p id="intro">Choose how Latin text is produced and where conversion is allowed.</p>
+          <p id="intro">Customize how converted Kazakh looks and where conversion is allowed.</p>
         </div>
       </header>
 
       <form id="settingsForm">
+        <fieldset>
+          <legend id="arabicLegend">Arabic script</legend>
+          <label class="field-label font-label" for="arabicFont" id="arabicFontLabel">
+            Font for converted text
+          </label>
+          <select id="arabicFont">
+            <option value="noto-sans-arabic" id="fontSans">Noto Sans Arabic (modern)</option>
+            <option value="scheherazade-new" id="fontNaskh">Scheherazade New (traditional)</option>
+            <option value="noto-kufi-arabic" id="fontKufi">Noto Kufi Arabic (geometric)</option>
+            <option value="system" id="fontSystem">Browser default</option>
+          </select>
+
+          <figure class="font-preview">
+            <figcaption id="arabicPreviewLabel">Kazakh preview</figcaption>
+            <p id="arabicPreview" lang="kk-Arab" dir="rtl"></p>
+          </figure>
+        </fieldset>
+
         <fieldset>
           <legend id="latinLegend">Latin variant</legend>
           <p class="section-help" id="latinHelp">Fine-tune ambiguous and loanword letters.</p>

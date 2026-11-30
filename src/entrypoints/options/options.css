@@ -140,6 +140,29 @@ legend {
   font-weight: 600;
 }
 
+.font-label {
+  margin-top: 0;
+}
+
+.font-preview {
+  margin: 0.95rem 0 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--bg);
+}
+
+.font-preview figcaption {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.font-preview p {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+  font: 1.4rem/1.9 serif;
+}
+
 select,
 textarea,
 button {

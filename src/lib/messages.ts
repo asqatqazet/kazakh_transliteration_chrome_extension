@@ -1,4 +1,10 @@
+import type { BundledArabicFont } from './arabic-fonts';
 import type { Script } from './converter';
+
+export interface ArabicFontRequest {
+  type: 'get-arabic-font';
+  font: BundledArabicFont;
+}
 
 export type RuntimeMessage =
   | {

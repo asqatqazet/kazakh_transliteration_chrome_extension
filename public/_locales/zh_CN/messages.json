@@ -100,8 +100,32 @@
     "description": "选项页标题"
   },
   "optionsIntro": {
-    "message": "选择拉丁字母的转换方式以及允许转换的网站。",
+    "message": "自定义哈萨克文转换后的显示方式以及允许转换的网站。",
     "description": "选项页简介"
+  },
+  "optionsArabicFont": {
+    "message": "转换后文字的字体",
+    "description": "阿拉伯字母字体选择标签"
+  },
+  "optionFontSans": {
+    "message": "Noto Sans Arabic（现代风格）",
+    "description": "阿拉伯字母字体选项"
+  },
+  "optionFontNaskh": {
+    "message": "Scheherazade New（传统风格）",
+    "description": "阿拉伯字母字体选项"
+  },
+  "optionFontKufi": {
+    "message": "Noto Kufi Arabic（几何风格）",
+    "description": "阿拉伯字母字体选项"
+  },
+  "optionFontSystem": {
+    "message": "浏览器默认字体",
+    "description": "使用浏览器默认字体的选项"
+  },
+  "optionsArabicPreview": {
+    "message": "哈萨克文预览",
+    "description": "阿拉伯字母字体预览标题"
   },
   "optionsLatinVariant": {
     "message": "拉丁变体",

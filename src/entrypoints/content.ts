@@ -1,5 +1,6 @@
+import { loadArabicFont, type BundledArabicFont } from '@/lib/arabic-fonts';
 import { convert, type Script } from '@/lib/converter';
-import type { RuntimeMessage, RuntimeResponse } from '@/lib/messages';
+import type { ArabicFontRequest, RuntimeMessage, RuntimeResponse } from '@/lib/messages';
 import { convertPage } from '@/lib/page-walker';
 import { isDomainExcluded, loadSettings } from '@/lib/settings';
 import { showModal } from '@/lib/ui/modal';
@@ -42,12 +43,21 @@ export default defineContentScript({
 
 let restorePage: (() => void) | null = null;
 let closeModal: (() => void) | null = null;
+let pageRevision = 0;
 
 function resetActiveUi(): void {
+  pageRevision += 1;
   restorePage?.();
   restorePage = null;
   closeModal?.();
   closeModal = null;
+}
+
+async function readBundledFont(font: BundledArabicFont): Promise<ArrayBuffer> {
+  const request: ArabicFontRequest = { type: 'get-arabic-font', font };
+  const data: unknown = await browser.runtime.sendMessage(request);
+  if (typeof data !== 'string') throw new Error('Bundled Arabic font unavailable');
+  return Uint8Array.from(atob(data), (char) => char.charCodeAt(0)).buffer;
 }
 
 async function handle(message: RuntimeMessage): Promise<RuntimeResponse> {
@@ -61,6 +71,7 @@ async function handle(message: RuntimeMessage): Promise<RuntimeResponse> {
     return { ok: true, pageConverted: false };
   }
 
+  const revision = pageRevision;
   const settings = await loadSettings();
 
   if (isDomainExcluded(window.location.hostname, settings.excludedDomains)) {
@@ -73,33 +84,36 @@ async function handle(message: RuntimeMessage): Promise<RuntimeResponse> {
     loanwordPolicy: settings.loanwordPolicy,
   };
 
-  if (message.type === 'convert-selection') {
-    const converted = convert(message.selectionText, message.to, message.from, opts);
-    closeModal = showModal(
-      converted,
-      message.to === 'Arabic' ? 'rtl' : 'ltr',
-      modalLabels(),
-      languageFor(message.to)
-    );
-    return { ok: true };
-  }
-
-  if (message.type === 'popup-convert-selection') {
-    const text = window.getSelection()?.toString() ?? '';
+  if (message.type === 'convert-selection' || message.type === 'popup-convert-selection') {
+    const text =
+      message.type === 'convert-selection'
+        ? message.selectionText
+        : (window.getSelection()?.toString() ?? '');
     if (!text.trim()) return { ok: false, error: 'no-selection' };
+    const arabicFont =
+      message.to === 'Arabic'
+        ? await loadArabicFont(settings.arabicFont, readBundledFont)
+        : undefined;
+    if (revision !== pageRevision) return { ok: false, error: 'page-unavailable' };
     const converted = convert(text, message.to, message.from, opts);
     closeModal = showModal(
       converted,
       message.to === 'Arabic' ? 'rtl' : 'ltr',
       modalLabels(),
-      languageFor(message.to)
+      languageFor(message.to),
+      arabicFont
     );
     return { ok: true };
   }
 
   if (message.type === 'convert-page') {
+    const arabicFont =
+      message.to === 'Arabic'
+        ? await loadArabicFont(settings.arabicFont, readBundledFont)
+        : undefined;
+    if (revision !== pageRevision) return { ok: false, error: 'page-unavailable' };
     if (restorePage) return { ok: false, error: 'page-already-converted' };
-    const result = convertPage(message.to, message.from, opts);
+    const result = convertPage(message.to, message.from, opts, arabicFont);
     restorePage = result.stats.changed > 0 ? result.restore : null;
     return { ok: true, stats: result.stats, pageConverted: restorePage !== null };
   }

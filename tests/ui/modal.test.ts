@@ -50,6 +50,20 @@ describe('showModal', () => {
     expect(root.activeElement).toBe(copy);
   });
 
+  it('uses the selected font for Arabic results and leaves LTR results alone', () => {
+    const family = 'KSH Scheherazade New';
+    showModal('قازاق تىلى', 'rtl', labels, 'kk-Arab', family);
+    const arabicText = roots.at(-1)?.querySelector<HTMLElement>('.text');
+
+    expect(arabicText?.style.fontFamily).toContain(family);
+    expect(arabicText?.style.fontFamily).toContain('serif');
+
+    showModal('Qazaq tili', 'ltr', labels, 'kk-Latn', family);
+    const latinText = roots.at(-1)?.querySelector<HTMLElement>('.text');
+
+    expect(latinText?.style.fontFamily).toBe('');
+  });
+
   it('copies the result and shows feedback', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {

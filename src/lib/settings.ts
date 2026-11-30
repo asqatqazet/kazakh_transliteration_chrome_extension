@@ -1,7 +1,9 @@
+import { DEFAULT_ARABIC_FONT, normalizeArabicFont, type ArabicFont } from './arabic-fonts';
 import type { ConvertOptions } from './converter';
 import { browser } from 'wxt/browser';
 
 export interface Settings extends Required<ConvertOptions> {
+  arabicFont: ArabicFont;
   excludedDomains: string[];
 }
 
@@ -9,6 +11,7 @@ export const DEFAULT_SETTINGS: Settings = {
   collapseIyy: true,
   collapseHh: true,
   loanwordPolicy: 'transliterate',
+  arabicFont: DEFAULT_ARABIC_FONT,
   excludedDomains: [],
 };
 
@@ -18,7 +21,7 @@ const LOCAL_FALLBACK_KEY = 'settingsUseLocalFallback';
 type StoredSettings = Partial<Settings> | undefined;
 
 function withDefaults(stored: StoredSettings): Settings {
-  return { ...DEFAULT_SETTINGS, ...stored };
+  return { ...DEFAULT_SETTINGS, ...stored, arabicFont: normalizeArabicFont(stored?.arabicFont) };
 }
 
 export async function loadSettings(): Promise<Settings> {

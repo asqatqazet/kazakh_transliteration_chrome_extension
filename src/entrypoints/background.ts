@@ -1,4 +1,5 @@
-import type { RuntimeMessage } from '@/lib/messages';
+import { isBundledArabicFont, type BundledArabicFont } from '@/lib/arabic-fonts';
+import type { ArabicFontRequest, RuntimeMessage } from '@/lib/messages';
 import { browser } from 'wxt/browser';
 
 const MENU_TO_ARABIC = 'k-translit-to-arabic';
@@ -27,7 +28,24 @@ function createContextMenus(): void {
   });
 }
 
+async function readBundledFont(font: BundledArabicFont): Promise<string> {
+  const response = await fetch(browser.runtime.getURL(`/fonts/${font}.woff2`));
+  if (!response.ok) throw new Error('Bundled Arabic font unavailable');
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  // Chrome runtime messages use JSON. Transfer compact base64 rather than
+  // exposing the bundled fonts as web-accessible resources.
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
 export default defineBackground(() => {
+  browser.runtime.onMessage.addListener((message: ArabicFontRequest, _sender, sendResponse) => {
+    if (message?.type !== 'get-arabic-font' || !isBundledArabicFont(message.font)) return;
+    void readBundledFont(message.font).then(sendResponse, () => sendResponse(null));
+    return true;
+  });
+
   browser.runtime.onInstalled.addListener(() => {
     if (import.meta.env.FIREFOX) {
       browser.contextMenus.removeAll().then(createContextMenus).catch(console.error);

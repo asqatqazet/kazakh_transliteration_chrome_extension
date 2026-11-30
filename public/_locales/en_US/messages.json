@@ -100,8 +100,32 @@
     "description": "Options page heading"
   },
   "optionsIntro": {
-    "message": "Choose how Latin text is produced and where conversion is allowed.",
+    "message": "Customize how converted Kazakh looks and where conversion is allowed.",
     "description": "Options page introduction"
+  },
+  "optionsArabicFont": {
+    "message": "Font for converted text",
+    "description": "Arabic-script font picker label"
+  },
+  "optionFontSans": {
+    "message": "Noto Sans Arabic (modern)",
+    "description": "Arabic font option"
+  },
+  "optionFontNaskh": {
+    "message": "Scheherazade New (traditional)",
+    "description": "Arabic font option"
+  },
+  "optionFontKufi": {
+    "message": "Noto Kufi Arabic (geometric)",
+    "description": "Arabic font option"
+  },
+  "optionFontSystem": {
+    "message": "Browser default",
+    "description": "Arabic font option using the browser's default fonts"
+  },
+  "optionsArabicPreview": {
+    "message": "Kazakh preview",
+    "description": "Caption for the Arabic-script font preview"
   },
   "optionsLatinVariant": {
     "message": "Latin variant",

@@ -52,6 +52,7 @@ The converted text appears in a focused dialog. Use **Copy result** to copy it i
 
 **Adjust behaviour** — click the toolbar icon, then _Options_. You can:
 
+- Choose and preview a font for Kazakh Arabic output. It applies to selections and whole-page conversions.
 - Toggle whether И, Й, І collapse to one Latin letter (or disambiguate І as `ı`/`I`)
 - Toggle whether Х, Һ collapse to `H` (or render Һ as `Ḣ`/`ḣ`)
 - Choose how loanword letters (Ё, Ц, Ч, Щ, Ъ, Ь, Э, Ю, Я) are handled
@@ -89,7 +90,7 @@ For AMO source review, `pnpm install --frozen-lockfile && pnpm build:firefox` re
 ## Test, lint, typecheck
 
 ```bash
-pnpm test           # vitest, 162 tests across 7 files
+pnpm test           # vitest
 pnpm test:watch
 pnpm test:coverage  # coverage report for src/lib/
 pnpm compile        # tsc --noEmit
@@ -141,6 +142,7 @@ scripts/                   # one-shot baseline generator
 
 The options page (opened from the popup or browser add-ons manager) exposes:
 
+- **Arabic font** — preview Noto Sans Arabic (default), Scheherazade New, Noto Kufi Arabic, or the browser default. Save to use the chosen font the next time you convert to Arabic script. The bundled fonts work offline.
 - **Collapse И/Й/І to a single Latin letter** — default on; matches the official 2021 decree. Off disambiguates І to dotless `ı`/`I`.
 - **Collapse Х/Һ to H** — default on. Off renders Һ as `Ḣ`/`ḣ` (H with dot above) for academic disambiguation.
 - **Loanword letter policy** — default _transliterate_ (Ё → Io, Ц → Ts, Ч → Ch, Щ → Şç, Ю → Iu, Я → Ia). Alternative _drop_ removes them entirely (purist 28-letter).
@@ -152,7 +154,7 @@ Settings sync across devices via the browser's `storage.sync` API.
 
 - Manifest v2 → v3 with WXT toolchain (TypeScript, Vite, HMR)
 - New Latin (2021) script pair, exposed in context menu and popup
-- 162-test vitest suite — converter snapshots plus settings, page restore, and result-dialog coverage
+- Vitest suite — converter snapshots plus settings, page restore, and result-dialog coverage
 - ESLint + Prettier + GitHub Actions CI
 - Copyable, keyboard-accessible Shadow-DOM result dialog — no XSS surface, immune to host CSS
 - Skip list (`<code>`, `<pre>`, `<textarea>`, `<input>`, `<script>`, `<style>`, `[contenteditable]`, `[data-no-translit]`)
@@ -168,3 +170,5 @@ Settings sync across devices via the browser's `storage.sync` API.
 ## License
 
 Same as v1 (see prior commit history).
+
+The bundled fonts are licensed under the SIL Open Font License 1.1. The Noto Sans Arabic 2.012 and Noto Kufi Arabic 2.109 Arabic subsets are from [Fontsource](https://fontsource.org/) packages `@fontsource/noto-sans-arabic` and `@fontsource/noto-kufi-arabic` version 5.3.0. Scheherazade New 4.500 is the Regular webfont from the [upstream SIL release](https://software.sil.org/scheherazade/download/). The license notices are in `public/fonts/`.

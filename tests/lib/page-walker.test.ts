@@ -3,6 +3,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { convertPage } from '@/lib/page-walker';
 
+const arabicFont = 'KSH Scheherazade New';
+
 describe('convertPage', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
@@ -71,5 +73,47 @@ describe('convertPage', () => {
 
     expect(paragraph.textContent).toBe('سايت جاڭارتۋى');
     expect(paragraph.style.direction).toBe('rtl');
+  });
+
+  it('applies the Arabic font only to changed text and restores the original font style', () => {
+    document.body.innerHTML = `
+      <p id="changed" style="font-family: Georgia, serif !important">Қазақ</p>
+      <p id="unchanged">English</p>
+    `;
+    const changed = document.querySelector<HTMLElement>('#changed')!;
+    const unchanged = document.querySelector<HTMLElement>('#unchanged')!;
+
+    const result = convertPage('Arabic', 'Cyrillic', {}, arabicFont);
+
+    expect(changed.style.fontFamily).toContain(arabicFont);
+    expect(changed.style.fontFamily).toContain('Georgia, serif');
+    expect(unchanged.style.fontFamily).toBe('');
+
+    changed.firstChild!.nodeValue = 'سايت جاڭارتۋى';
+    result.restore();
+
+    expect(changed.textContent).toBe('سايت جاڭارتۋى');
+    expect(changed.style.fontFamily).toBe('Georgia, serif');
+    expect(changed.style.getPropertyPriority('font-family')).toBe('important');
+  });
+
+  it('leaves a font style the page set after conversion', () => {
+    document.body.innerHTML = '<p>Қазақ</p>';
+    const paragraph = document.querySelector('p')!;
+    const result = convertPage('Arabic', 'Cyrillic', {}, arabicFont);
+
+    paragraph.style.setProperty('font-family', 'monospace', 'important');
+    result.restore();
+
+    expect(paragraph.style.fontFamily).toBe('monospace');
+    expect(paragraph.style.getPropertyPriority('font-family')).toBe('important');
+  });
+
+  it('leaves the page font unchanged for Latin conversions', () => {
+    document.body.innerHTML = '<p style="font-family: Georgia, serif">Қазақ</p>';
+
+    convertPage('Latin', 'Cyrillic', {}, arabicFont);
+
+    expect(document.querySelector('p')?.style.fontFamily).toBe('Georgia, serif');
   });
 });

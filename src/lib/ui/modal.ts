@@ -64,7 +64,7 @@ const CSS = `
   font: 1rem/1.65 ui-serif, Georgia, 'Times New Roman', serif;
   user-select: text;
 }
-.text[dir='rtl'] { text-align: right; font-size: 1.08rem; }
+.text[dir='rtl'] { text-align: right; font-size: 1.25rem; line-height: 1.85; }
 .footer {
   min-height: 3.9rem; display: flex; align-items: center; justify-content: flex-end;
   gap: 0.75rem; padding: 0.7rem 1rem;
@@ -100,7 +100,8 @@ export function showModal(
   text: string,
   direction: Direction,
   labels: ModalLabels = DEFAULT_LABELS,
-  language = 'kk'
+  language = 'kk',
+  arabicFontFamily?: string
 ): () => void {
   activeTeardown?.();
 
@@ -143,6 +144,9 @@ export function showModal(
   para.className = 'text';
   para.dir = direction;
   para.lang = language;
+  if (direction === 'rtl' && arabicFontFamily) {
+    para.style.fontFamily = `"${arabicFontFamily}", ui-serif, Georgia, 'Times New Roman', serif`;
+  }
   para.textContent = text;
   content.appendChild(para);
 
